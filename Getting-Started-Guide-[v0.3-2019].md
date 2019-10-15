@@ -1,7 +1,7 @@
 # Table of contents
 1.&nbsp;&nbsp;[Introduction](#introduction)  
 2.&nbsp;&nbsp;[Acquire data and sources](#acquire-data-and-sources)  
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.1.&nbsp;&nbsp;[Get FFmpeg* Video Analytics plugin](#get-ffmpeg-video-analytics-plugin)  
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.1.&nbsp;&nbsp;[Get FFmpeg* Video Analytics patches](#clone-ffmpeg-video-analytics-patches-repository)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.2.&nbsp;&nbsp;[Download models in IR format](#download-models)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.3.&nbsp;&nbsp;[Prepare video files](#prepare-video-files)  
 3.&nbsp;&nbsp;[Install FFmpeg* Video Analytics plugin](#install-FFmpeg-video-analytics-plugin)  
@@ -33,4 +33,40 @@ Paragraph 3 <b>[Install FFmpeg Video Analytics plugin](#install-ffmpeg-video-ana
 
 Paragraph 4 <b>[Run samples](#run-samples)</b> describes how to run samples. The data preparation for this section is described in section 2. For Docker image, the folders including video files and model files are mounted from host and environment variables are set; for host machine, only environment variables are set.
 
-Paragraph 5 <b>[Advanced usage](#advanced-usage)</b> describes more GVA plugin samples. It will show examples of how to convert the original CNN models in Caffe* and TensorFlow* into IR format by OpenVINO<sup>&#8482;</sup> Toolkit's [Model Optimizer](https://docs.openvinotoolkit.org/latest/_docs_MO_DG_prepare_model_convert_model_Converting_Model.html). The converted models will be used by the FFVA inference filters.
+Paragraph 5 <b>[Advanced usage](#advanced-usage)</b> describes more FFVA plugin samples. It will show examples of how to convert the original CNN models in Caffe* and TensorFlow* into IR format by OpenVINO<sup>&#8482;</sup> Toolkit's [Model Optimizer](https://docs.openvinotoolkit.org/latest/_docs_MO_DG_prepare_model_convert_model_Converting_Model.html). The converted models will be used by the FFVA inference filters.
+
+# 2. Acquire data and sources <a name="acquire-data-and-sources"></a>
+
+First, define you workspace path and create directories to store the data:
+```sh
+mkdir ~/ffva
+mkdir ~/ffva/data
+mkdir ~/ffva/data/models
+mkdir ~/ffva/data/models/intel
+mkdir ~/ffva/data/models/common
+mkdir ~/ffva/data/video
+```
+
+## 2.1. Clone FFmpeg Video Analytics patches repository <a name="clone-ffmpeg-video-analytics-patches-repository"></a>
+```sh
+# Download FFVA patch repository
+git clone https://github.com/VCDP/FFmpeg-patch.git ~/ffva/FFmpeg-patch
+```
+## 2.2. Download models in IR format <a name="download-models"></a>
+Models in IR format can be downloaded by Model Downloader tool of [Open Model Zoo](https://github.com/opencv/open_model_zoo) (OMZ). IR model is the format which can be used directly by samples, please use following commands to download a set of IR models used by section 4.
+```sh
+# Download OMZ to have Model Downloader
+git clone https://github.com/opencv/open_model_zoo.git ~/ffva/open_model_zoo
+
+# Download models listed in intel_models_for_samples.LST into ~/ffva/data/models/intel folder
+cd ~/ffva/open_model_zoo/tools/downloader
+python3 downloader.py --list ~/ffva/FFmpeg-patch/media-analytics/samples/model_downloader_configs/intel_models_for_samples.LST -o ~/ffva/data/models/intel
+```
+The above commands will download several models in IR format which are ready to be used with FFVA filters and which are required for samples to run. 
+
+## 2.3. Prepare video files <a name="prepare-video-files"></a>
+FFVA plugin is not distributed with any video files. You can supply your own or use freely licensed content from sites like [Pexels](https://www.pexels.com/videos). Any video with cars, pedestrians, humans, human faces can be used. Refer to following commands to copy downloaded video files to `~/ffva/data/video` directory:
+```sh
+# uncomment below and use with appropriate videos path
+# cp <path/to/downloaded/videos/folder>/* ~/ffva/data/video
+```
