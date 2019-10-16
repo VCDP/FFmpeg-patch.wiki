@@ -202,11 +202,22 @@ Please install the required system packages:
 ```sh
 #build tools
 sudo apt update && sudo apt install -y --no-install-recommends \
-     build-essential autoconf automake make git wget pciutils cpio libtool lsb-release ca-certificates pkg-config bison flex libcurl4-gnutls-dev zlib1g-dev
+     build-essential autoconf automake cmake make git wget pciutils cpio libtool lsb-release ca-certificates pkg-config bison flex libcurl4-gnutls-dev zlib1g-dev  
+
 #ffmpeg dependencies
 sudo apt-get install -y -q --no-install-recommends nasm yasm libass-dev libfreetype6-dev libvdpau-dev libsdl2-dev libxcb1-dev libxcb-shm0-dev libxcb-xfixes0-dev zlib1g-dev
 ```
 
+### Install third party libraries
+#### x264
+sudo apt-get install libx264-dev  (please compile with source code if you want to use the latest version)
+#### x265
+sudo apt-get install libx265-dev libnuma-dev  (please compile with source code if you want to use the latest version)
+#### svt hevc/vp9/av1
+please refer the instructions from section build-and-install in  
+[SVT-HEVC](https://github.com/OpenVisualCloud/SVT-HEVC)
+[SVT-VP9](https://github.com/OpenVisualCloud/SVT-VP9)
+[SVT-AV1](https://github.com/OpenVisualCloud/SVT-AV1)  
 #### Download and install OpenVINO<sup>&#8482;</sup> Toolkit 2019 R3
 Please register and download [2019 R3](https://software.seek.intel.com/openvino-toolkit) OpenVINO<sup>&#8482;</sup> Toolkit for Linux*. At the installation wizard, you will be offered 2 installation options. Please choose customizable package. When choosing components to install, <b>exclude OpenVX* and Intel® Media SDK</b>. After this, keep the default installation settings and start the installation process. 
 When installation finishes, you will be redirected to the OpenVINO<sup>&#8482;</sup> Toolkit Installation Guide. You may return to this Getting Started Guide to continue GVA plugin installation process.
