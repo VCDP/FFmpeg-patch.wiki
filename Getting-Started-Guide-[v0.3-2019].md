@@ -208,11 +208,15 @@ sudo apt update && sudo apt install -y --no-install-recommends \
 sudo apt-get install -y -q --no-install-recommends nasm yasm libass-dev libfreetype6-dev libvdpau-dev libsdl2-dev libxcb1-dev libxcb-shm0-dev libxcb-xfixes0-dev zlib1g-dev
 ```
 
-### Install third party libraries
+### Install third party libraries [OPTIONAL]
 #### x264
-sudo apt-get install libx264-dev  (please compile with source code if you want to use the latest version)
+```sh
+sudo apt-get install libx264-dev  #please compile with source code if you want to use the latest version
+```
 #### x265
-sudo apt-get install libx265-dev libnuma-dev  (please compile with source code if you want to use the latest version)
+```sh
+sudo apt-get install libx265-dev libnuma-dev  #please compile with source code if you want to use the latest version
+```
 #### svt hevc/vp9/av1
 please refer the instructions from section build-and-install in  
 [SVT-HEVC](https://github.com/OpenVisualCloud/SVT-HEVC)
