@@ -1,7 +1,7 @@
 # Table of contents
 1.&nbsp;&nbsp;[Introduction](#introduction)  
 2.&nbsp;&nbsp;[Acquire data and sources](#acquire-data-and-sources)  
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.1.&nbsp;&nbsp;[Get FFmpeg* Video Analytics patches](#clone-ffmpeg-video-analytics-patches-repository)  
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.1.&nbsp;&nbsp;[Clone FFmpeg* Video Analytics patches repository](#clone-ffmpeg-video-analytics-patches-repository)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.2.&nbsp;&nbsp;[Download models in IR format](#download-models)  
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.3.&nbsp;&nbsp;[Prepare video files](#prepare-video-files)  
 3.&nbsp;&nbsp;[Install FFmpeg* Video Analytics plugin](#install-FFmpeg-video-analytics-plugin)  
@@ -60,7 +60,7 @@ git clone https://github.com/opencv/open_model_zoo.git ~/ffva/open_model_zoo
 
 # Download models listed in intel_models_for_samples.LST into ~/ffva/data/models/intel folder
 cd ~/ffva/open_model_zoo/tools/downloader
-python3 downloader.py --list ~/ffva/FFmpeg-patch/media-analytics/samples/model_downloader_configs/intel_models_for_samples.LST -o ~/ffva/data/models/intel
+python3 downloader.py --list ~/ffva/FFmpeg-patch/analytics/samples/model_downloader_configs/intel_models_for_samples.LST -o ~/ffva/data/models/intel
 ```
 The above commands will download several models in IR format which are ready to be used with FFVA filters and which are required for samples to run. 
 
@@ -70,3 +70,126 @@ FFVA plugin is not distributed with any video files. You can supply your own or 
 # uncomment below and use with appropriate videos path
 # cp <path/to/downloaded/videos/folder>/* ~/ffva/data/video
 ```
+# 3. Install FFmpeg Video Analytics plugin <a name="install-ffmpeg-video-analytics-plugin"></a>
+
+There are two options to install FFVA plugin:
+
+* <b>[Install in Docker image](#install-in-docker-image)</b> (recommended). Installation of FFVA plugin and its dependencies will be performed in a docker image on the host. Host environment will not be mofidied; FFVA plugin will be used from inside a running docker container. 
+* <b>[Install on host machine](#install-on-host-machine)</b> FFVA plugin and its dependencies will be installed and built directly on host. This will modify the host system. Installation process will take more time.
+
+## 3.1. Install in Docker image <a name="install-in-docker-image"></a>
+This paragraph refers the build instructions in [OpenVisualCloud/Dockerfiles](https://github.com/OpenVisualCloud/Dockerfiles)  
+
+## 3.1.1. Support Matrix:
+
+The project supports the following platforms and OS'es:
+
+| Supported Platforms | Supported OS'es |
+| :---: | :--- |
+| Xeon | Ubuntu 16.04 LTS, Ubuntu 18.04 LTS, CentOS 7.4, 7.5, and 7.6 |
+| Xeon E3 | Ubuntu 16.04 LTS, Ubuntu 18.04 LTS, CentOS 7.4, 7.5, and 7.6 |
+| VCA2 | Ubuntu 16.04 LTS, Ubuntu 18.04 LTS, CentOS 7.4, 7.5, and 7.6 |
+| VCAC-A | Ubuntu 16.04 LTS, Ubuntu 18.04 LTS |
+
+## 3.1.2. Host Platform Setup:
+
+- Update kernels and firmwares: Please see each platform folder README for instructions.    
+- Follow the [instructions](https://www.digitalocean.com/community/tutorials/how-to-set-up-time-synchronization-on-ubuntu-18-04) to setup host date and time.
+- Follow the [instructions](https://docs.docker.com/install) to install docker.ce.    
+- If you are behind a firewall, setup proxy as follows:    
+
+```bash
+(1) sudo mkdir -p /etc/systemd/system/docker.service.d    
+(2) printf "[Service]\nEnvironment=\"HTTPS_PROXY=$https_proxy\" \"NO_PROXY=$no_proxy\"\n" | sudo tee /etc/systemd/system/docker.service.d/proxy.conf    
+(3) sudo systemctl daemon-reload     
+(4) sudo systemctl restart docker     
+```
+
+## Build docker image: 
+```bash
+git clone https://github.com/OpenVisualCloud/Dockerfiles.git Dockerfiles
+```
+```bash
+(1) cd Dockerfiles
+(2) mkdir build && cd build     
+(3) cmake ..     
+(4) cd Xeon/ubuntu-16.04/analytics/ffmpeg # please build your specific <_platform_>/<_OS_>/<_usage_>/<_image_> only as a full build takes a long time.     
+(5) make # build on the target processor for best performance.    
+(6) ctest   
+```
+
+### 3.1.3. Run Docker image <a name="run-docker-image"></a>
+
+Validate Docker image `openvisualcloud/xeon-ubuntu1604-analytics-ffmpeg`:
+```sh
+docker images | grep analytics-ffmpeg | grep latest
+```
+This command will return a line with image `xeon-ubuntu1604-analytics-ffmpeg:latest` description. 
+If the image is absent in your output, please take a step back to [Install in Docker image](#install-in-docker-image).  
+If validation is successfull, the docker image is ready to run. There are two options to run the Docker image:
+* <b>[Run Docker image with command](#run-docker-container-with-command)</b>
+* <b>[Run Docker image with script](#run-docker-container-with-script)</b>
+
+#### Run Docker image with command <a name="run-docker-image-with-command"></a>
+Some FFVA plugin samples use display, so the following command should be used to connect the host's system X server from the Docker image:
+```sh
+xhost local:root
+```
+
+Run container:
+```sh
+docker run -it --privileged --net=host \
+\
+-v ~/.Xauthority:/root/.Xauthority \
+-v /tmp/.X11-unix:/tmp/.X11-unix \
+-e DISPLAY=$DISPLAY \
+-e HTTP_PROXY=$HTTP_PROXY \
+-e HTTPS_PROXY=$HTTPS_PROXY \
+-e http_proxy=$http_proxy \
+-e https_proxy=$https_proxy \
+\
+-v ~/ffva/data/models/intel:/root/intel_models:ro \
+-v ~/ffva/data/models/common:/root/common_models:ro \
+-e MODELS_PATH=/root/intel_models:/root/common_models \
+\
+-v ~/ffva/data/video:/root/video-examples:ro \
+-e VIDEO_EXAMPLES_DIR=/root/video-examples \
+\
+openvisualcloud/xeon-ubuntu1604-analytics-ffmpeg
+```
+Here is the meaning of some options in the command:
+* Option `--privileged` is required for Docker container to access the host system's GPU
+* Option `--net=host` provides host network access to container. It is needed for correct interaction with X server
+* Files `~/.Xauthority` and `/tmp/.X11-unix` mapped to the container are needed to ensure smooth authentication with X server
+* `-v` instances are needed to map host system directories inside Docker container
+* `-e` instances set Docker container environment variables. Samples need them some of them set correctly to operate. Proxy variables are needed if host is behind firewall.
+
+After command `docker run`, you should be inside the Docker image with FFVA plugin installed; now go to <b>[Run samples](#run-samples)</b>.
+
+<b>Note:</b> if you want to use video from web camera as an input in sample `face_detection_and_classification.sh` you should mount the device with this command (add this command when running the container):   
+```sh
+-v /dev/video0:/dev/video0
+```
+Now you can run the sample with video from web camera:  
+```sh
+./face_detection_and_classification.sh /dev/video0
+```
+#### Run Docker image with script <a name="run-docker-image-with-script"></a>
+
+Run help message and print the script usage:
+```sh
+cd ~/ffva/FFmpeg-patch/analytics/docker  
+./run_docker_container.sh -h  # call help
+```
+Example output:
+```sh
+usage: sudo ./run_docker_container.sh [--video-examples-path=<path>]
+[--intel-models-path=<path>] [--models-path=<path>] [--image-name=<name>]
+```
+Run script:
+```sh
+cd ~/ffva/FFmpeg-patch/analytics/docker  # essential
+export DATA_PATH=~/ffva/data  # essential
+sudo ./run_docker_container.sh --video-examples-path=$DATA_PATH/video --intel-models-path=$DATA_PATH/models/intel --models-path=$DATA_PATH/models/common --image-name=openvisualcloud/xeon-ubuntu1604-analytics-ffmpeg
+```
+After running the script, you should be inside the Docker image with FFVA plugin installed. Now go to <b>[Run samples](#run-samples)</b>.
