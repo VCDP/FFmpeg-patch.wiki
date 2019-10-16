@@ -200,22 +200,11 @@ The instruction of this section is validated on Ubuntu 18.04
 ### Build dependencies
 Please install the required system packages:
 ```sh
+#build tools
 sudo apt update && sudo apt install -y --no-install-recommends \
-       wget \
-       cpio \
-       cmake \
-       sudo \
-       lsb-release \
-       gcc \
-       g++ \
-       make \
-       mesa-utils \
-       gdb \
-       vim \
-       mc \
-       ocl-icd-libopencl1 \
-       clinfo \
-       vainfo
+     build-essential autoconf automake make git wget pciutils cpio libtool lsb-release ca-certificates pkg-config bison flex libcurl4-gnutls-dev zlib1g-dev
+#ffmpeg dependencies
+sudo apt-get install -y -q --no-install-recommends nasm yasm libass-dev libfreetype6-dev libvdpau-dev libsdl2-dev libxcb1-dev libxcb-shm0-dev libxcb-xfixes0-dev zlib1g-dev
 ```
 
 #### Download and install OpenVINO<sup>&#8482;</sup> Toolkit 2019 R3
