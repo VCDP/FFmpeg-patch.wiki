@@ -60,7 +60,7 @@ git clone https://github.com/opencv/open_model_zoo.git ~/ffva/open_model_zoo
 
 # Download models listed in intel_models_for_samples.LST into ~/ffva/data/models/intel folder
 cd ~/ffva/open_model_zoo/tools/downloader
-python3 downloader.py --list ~/ffva/FFmpeg-patch/analytics/samples/model_downloader_configs/intel_models_for_samples.LST -o ~/ffva/data/models/intel
+python3 downloader.py --list ~/ffva/FFmpeg-patch/samples/model_downloader_configs/intel_models_for_samples.LST -o ~/ffva/data/models/intel
 ```
 The above commands will download several models in IR format which are ready to be used with FFVA filters and which are required for samples to run. 
 
@@ -115,7 +115,7 @@ git clone https://github.com/OpenVisualCloud/Dockerfiles.git Dockerfiles
 (3) cmake ..     
 (4) cd Xeon/ubuntu-16.04/analytics/ffmpeg # please build your specific <_platform_>/<_OS_>/<_usage_>/<_image_> only as a full build takes a long time.     
 (5) make # build on the target processor for best performance.    
-(6) ctest   
+(6) ctest # optional
 ```
 
 ### 3.1.3. Run Docker image <a name="run-docker-image"></a>
@@ -178,7 +178,7 @@ Now you can run the sample with video from web camera:
 
 Run help message and print the script usage:
 ```sh
-cd ~/ffva/FFmpeg-patch/analytics/docker  
+cd ~/ffva/FFmpeg-patch/docker  
 ./run_docker_container.sh -h  # call help
 ```
 Example output:
@@ -188,7 +188,7 @@ usage: sudo ./run_docker_container.sh [--video-examples-path=<path>]
 ```
 Run script:
 ```sh
-cd ~/ffva/FFmpeg-patch/analytics/docker  # essential
+cd ~/ffva/FFmpeg-patch/docker  # essential
 export DATA_PATH=~/ffva/data  # essential
 sudo ./run_docker_container.sh --video-examples-path=$DATA_PATH/video --intel-models-path=$DATA_PATH/models/intel --models-path=$DATA_PATH/models/common --image-name=openvisualcloud/xeon-ubuntu1604-analytics-ffmpeg
 ```
@@ -202,27 +202,31 @@ Please install the required system packages:
 ```sh
 #build tools
 sudo apt update && sudo apt install -y --no-install-recommends \
-     build-essential autoconf automake cmake make git wget pciutils cpio libtool lsb-release ca-certificates pkg-config bison flex libcurl4-gnutls-dev zlib1g-dev  
+build-essential autoconf automake cmake make git wget pciutils cpio libtool lsb-release \
+ca-certificates pkg-config bison flex libcurl4-gnutls-dev zlib1g-dev  
 
 #ffmpeg dependencies
-sudo apt-get install -y -q --no-install-recommends nasm yasm libass-dev libfreetype6-dev libvdpau-dev libsdl2-dev libxcb1-dev libxcb-shm0-dev libxcb-xfixes0-dev zlib1g-dev
+sudo apt-get install -y -q --no-install-recommends nasm yasm libass-dev libfreetype6-dev \
+libvdpau-dev libsdl2-dev libxcb1-dev libxcb-shm0-dev libxcb-xfixes0-dev zlib1g-dev
 ```
 
-### Install third party libraries [OPTIONAL]
+### Install third party codec [OPTIONAL]
 #### x264
 ```sh
-sudo apt-get install libx264-dev  #please compile with source code if you want to use the latest version
+sudo apt-get install libx264-dev  #if you want to use the latest version, please compile with source code 
 ```
 #### x265
 ```sh
-sudo apt-get install libx265-dev libnuma-dev  #please compile with source code if you want to use the latest version
+sudo apt-get install libx265-dev libnuma-dev  #if you want to use the latest version, please compile with source code 
 ```
 #### svt hevc/vp9/av1
 please refer the instructions from section build-and-install in  
-[SVT-HEVC](https://github.com/OpenVisualCloud/SVT-HEVC)
-[SVT-VP9](https://github.com/OpenVisualCloud/SVT-VP9)
+[SVT-HEVC](https://github.com/OpenVisualCloud/SVT-HEVC)  
+[SVT-VP9](https://github.com/OpenVisualCloud/SVT-VP9)  
 [SVT-AV1](https://github.com/OpenVisualCloud/SVT-AV1)  
-#### Download and install OpenVINO<sup>&#8482;</sup> Toolkit 2019 R3
+#### install libvpx/libfdk-aac/libmp3lame/libopus/libaom  
+Please refer the steps in ffmpeg wiki [Compilation & Installation](https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu#CompilationInstallation) to install other codes you need.
+### Download and install OpenVINO<sup>&#8482;</sup> Toolkit 2019 R3
 Please register and download [2019 R3](https://software.seek.intel.com/openvino-toolkit) OpenVINO<sup>&#8482;</sup> Toolkit for Linux*. At the installation wizard, you will be offered 2 installation options. Please choose customizable package. When choosing components to install, <b>exclude OpenVX* and Intel® Media SDK</b>. After this, keep the default installation settings and start the installation process. 
 When installation finishes, you will be redirected to the OpenVINO<sup>&#8482;</sup> Toolkit Installation Guide. You may return to this Getting Started Guide to continue GVA plugin installation process.
 
@@ -238,24 +242,25 @@ Navigate to this folder and install dependencies:
 cd /opt/intel/openvino/install_dependencies/
 sudo -E ./install_openvino_dependencies.sh
 ```
+#### Install OpenVINO<sup>&#8482;</sup> C API library
+So far there's no C interface support in OpenVINO<sup>&#8482;</sup> inference engine, a temporary bridge is implemented and the source is placed at thirdpart/dldt-c-api/source, please follow the script to install it:
+```sh
+cd ~/ffva/FFmpeg-patch/scripts && ./install_ie_c_api.sh
+```
+
+If you are going to use Gen based graphics to accerlate the media processing(encode/decode/vpp/inference), following packages must be installed
+#### Install libdrm, libva, libva-utils, media driver
 
 #### Install OpenCL<sup>&#8482;</sup>
 Check if OpenCL<sup>&#8482;</sup> drivers are installed:
 ```sh
-clinfo
+suod apt-get install -y clinfo && clinfo
 ```
 If output message includes "Number of platforms: 0", the driver is not installed yet, so go [here](https://github.com/intel/compute-runtime/releases/) and install the latest available OpenCL<sup>&#8482;</sup> drivers version.
 
 #### Setup OpenVINO<sup>&#8482;</sup> Toolkit environment variables into current shell:
 ```sh
 source /opt/intel/openvino/bin/setupvars.sh
-```
-
-#### Install Media Driver, GStreamer, GStreamer VA-API from PPA
-Install dependencies:
-```sh
-cd ~/gva/gst-video-analytics/scripts  
-./install_dependencies.sh
 ```
 
 #### Check components installation
@@ -266,12 +271,10 @@ After the reboot please check components installation as shown below.
    ```sh
    clinfo
    ```
-The output should include "Number of platforms: x", where "x" is a non-zero integer. 
+The output should include "Number of platforms: x", where "x" is a non-zero integer.
 * Check VA-API:  
    Run vainfo and check that iHD driver is found and initialized successfully  
    ```sh
-   cd ~/gva/gst-video-analytics/scripts  # was cloned on step 2.1 of current instruction
-   source ./setup_env.sh
    vainfo
    ```
    
@@ -285,31 +288,37 @@ If you receive error message like the one below, please reboot your machine and 
 If you receive any other errors, please retry installation process. If it's not even after re-installation, please submit an issue for support on GitHub [here](https://github.com/opencv/gst-video-analytics/issues)
 
 ### Install message brokers [OPTIONAL]
-Installation of message brokers will enable capability of `gvametapublish` element to publish inference results to Kafka or MQTT. Note that `gvametapublish` element will be able to publish inference results to file even if you skip this step. 
+Installation of message brokers will enable capability of `iemetadata` muxer to publish inference results to Kafka.
 Run following script to install it:  
   
 ```sh
-cd ~/gva/gst-video-analytics/scripts/  # was cloned on step 2.1 of current instruction
+cd ~/ffva/FFmpeg-patch/scripts/  # was cloned on step 2.1 of current instruction
 ./install_metapublish_dependencies.sh
 ```
-### Build GVA plugin
-With all dependencies installed, proceed to build GVA plugin:
+### Build ffmpeg with FFVA plugin
+With all dependencies installed, proceed to build FFVA plugin:
 
 ```sh
 source /opt/intel/openvino/bin/setupvars.sh
 
-# build GVA plugin
-mkdir ~/gva/gst-video-analytics/build  # was cloned on step 2.1 of current instruction
-cd ~/gva/gst-video-analytics/build
-cmake ..
-make -j8
+# get ffmpeg code base
+FFMPEG_VER=n4.1
+FFMPEG_REPO=https://github.com/FFmpeg/FFmpeg/archive/${FFMPEG_VER}.tar.gz
+cd ~/ffva && wget -O - ${FFMPEG_REPO} | tar xz && mv FFmpeg-${FFMPEG_VER} ffmpeg 
 
-# export environment variables
-export MODELS_PATH=~/gva/data/models/intel:~/gva/data/models/common  # to run samples
-export VIDEO_EXAMPLES_DIR=~/gva/data/video  # to run samples
-export GST_PLUGIN_PATH=$GST_PLUGIN_PATH:~/gva/gst-video-analytics/build/intel64/Release/lib  # for GVA elements to be available system-wide
+# apply analytics patches
+cd ~/ffva/ffmpeg
+find ~/ffva/FFmpeg-patch/patches -type f -name '*.patch' -print0 | sort -z | xargs -t -0 -n 1 patch -p1 -i
+
+# Build ffmpeg
+# copy one of the scripts to ffmpeg source root directory and run it
+# For static libraries refer:
+~/ffva/FFmpeg-patch/scripts/build_ffmpeg-static.sh
+# (Recommend) For dynamic libraries refer:
+~/ffva/FFmpeg-patch/scripts/build_ffmpeg-dynamic.sh
+
 ```
-<b>Note:</b> the commands in "export environment variables" section are required each time to use GVA plugin. To set these environment variables automatically, you can add these commands to file `~/.bashrc`.
+<b>Note:</b> the command `source /opt/intel/openvino/bin/setupvars.sh` is required each time to use FFVA plugin. To set these environment variables automatically, you can add these commands to file `~/.bashrc`.
 
 The manual installation on the host machine may have environment issues; if this happens, please consider other ways we recommend - <b>[Install in Docker image](#install-in-docker-image)</b>.
 
