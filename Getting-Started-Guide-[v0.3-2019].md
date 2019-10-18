@@ -50,7 +50,7 @@ mkdir ~/ffva/data/video
 ## 2.1. Clone FFmpeg Video Analytics patches repository <a name="clone-ffmpeg-video-analytics-patches-repository"></a>
 ```sh
 # Download FFVA patch repository
-git clone https://github.com/VCDP/FFmpeg-patch.git ~/ffva/FFmpeg-patch
+git clone -b ffmpeg4.1_va https://github.com/VCDP/FFmpeg-patch.git ~/ffva/FFmpeg-patch
 ```
 ## 2.2. Download models in IR format <a name="download-models"></a>
 Models in IR format can be downloaded by Model Downloader tool of [Open Model Zoo](https://github.com/opencv/open_model_zoo) (OMZ). IR model is the format which can be used directly by samples, please use following commands to download a set of IR models used by section 4.
@@ -60,7 +60,7 @@ git clone https://github.com/opencv/open_model_zoo.git ~/ffva/open_model_zoo
 
 # Download models listed in intel_models_for_samples.LST into ~/ffva/data/models/intel folder
 cd ~/ffva/open_model_zoo/tools/downloader
-python3 downloader.py --list ~/ffva/FFmpeg-patch/samples/model_downloader_configs/intel_models_for_samples.LST -o ~/ffva/data/models/intel
+python3 downloader.py --list ~/ffva/FFmpeg-patch/samples/model_downloader_configs/intel_models_for_samples.LST -o ~/ffva/data/models
 ```
 The above commands will download several models in IR format which are ready to be used with FFVA filters and which are required for samples to run. 
 
@@ -78,9 +78,8 @@ There are two options to install FFVA plugin:
 * <b>[Install on host machine](#install-on-host-machine)</b> FFVA plugin and its dependencies will be installed and built directly on host. This will modify the host system. Installation process will take more time.
 
 ## 3.1. Install in Docker image <a name="install-in-docker-image"></a>
-This paragraph refers the build instructions in [OpenVisualCloud/Dockerfiles](https://github.com/OpenVisualCloud/Dockerfiles)  
 
-## 3.1.1. Support Matrix:
+### 3.1.1. Support Matrix:
 
 The project supports the following platforms and OS'es:
 
@@ -91,7 +90,7 @@ The project supports the following platforms and OS'es:
 | VCA2 | Ubuntu 16.04 LTS, Ubuntu 18.04 LTS, CentOS 7.4, 7.5, and 7.6 |
 | VCAC-A | Ubuntu 16.04 LTS, Ubuntu 18.04 LTS |
 
-## 3.1.2. Host Platform Setup:
+### 3.1.2. Host Platform Setup:
 
 - Update kernels and firmwares: Please see each platform folder README for instructions.    
 - Follow the [instructions](https://www.digitalocean.com/community/tutorials/how-to-set-up-time-synchronization-on-ubuntu-18-04) to setup host date and time.
@@ -105,26 +104,47 @@ The project supports the following platforms and OS'es:
 (4) sudo systemctl restart docker     
 ```
 
-## Build docker image: 
+### 3.1.3. Build docker image:
+
+### Option 1:
+You can choose to use Dockerfiles in [OpenVisualCloud/Dockerfiles](https://github.com/OpenVisualCloud/Dockerfiles)  
 ```bash
 git clone https://github.com/OpenVisualCloud/Dockerfiles.git Dockerfiles
+cd Dockerfiles
+mkdir build && cd build     
+cmake ..     
+cd Xeon/ubuntu-16.04/analytics/ffmpeg # please build your specific <_platform_>/<_OS_>/<_usage_>/<_image_> only as a full build takes a long time.     
+make # build on the target processor for best performance.    
+ctest # optional
 ```
-```bash
-(1) cd Dockerfiles
-(2) mkdir build && cd build     
-(3) cmake ..     
-(4) cd Xeon/ubuntu-16.04/analytics/ffmpeg # please build your specific <_platform_>/<_OS_>/<_usage_>/<_image_> only as a full build takes a long time.     
-(5) make # build on the target processor for best performance.    
-(6) ctest # optional
-```
+### Option 2:
+Use the Dockerfile under ~/ffva/FFmpeg-patch/docker
+#### Build Docker image from sources <a name="build-docker-image-from-sources"></a>
+Run the following commands to start build process:
 
-### 3.1.3. Run Docker image <a name="run-docker-image"></a>
-
-Validate Docker image `openvisualcloud/xeon-ubuntu1604-analytics-ffmpeg`:
+1. If you want to use open source version of OpenVINO<sup>&#8482;</sup> Toolkit, please use this command:
 ```sh
-docker images | grep analytics-ffmpeg | grep latest
+cd ~/ffva/FFmpeg-patch/docker  # was cloned on step 2.1 of current instruction
+./build_docker_image.sh opensource
 ```
-This command will return a line with image `xeon-ubuntu1604-analytics-ffmpeg:latest` description. 
+2. If you want to use binary version, please use this command: 
+```sh
+cd ~/ffva/FFmpeg-patch/docker  # was cloned on step 2.1 of current instruction
+./build_docker_image.sh package
+```
+<b>Note: if you want to use HDDL/HKH device, you should use binary version (option #2)</b>
+
+The build process runs automatically. It will build Docker image `ffmpeg-video-analytics:latest`.  
+When build process is completed, go to <b>[Run Docker image](#run-docker-image)</b>
+
+
+### 3.1.4. Run Docker image <a name="run-docker-image"></a>
+
+Validate Docker image `openvisualcloud/xeon-ubuntu1604-analytics-ffmpeg` or `ffmpeg-video-analytics`:
+```sh
+docker images | grep analytics | grep latest
+```
+This command will return a line with image `xeon-ubuntu1604-analytics-ffmpeg:latest` or `ffmpeg-video-analytics` description. 
 If the image is absent in your output, please take a step back to [Install in Docker image](#install-in-docker-image).  
 If validation is successfull, the docker image is ready to run. There are two options to run the Docker image:
 * <b>[Run Docker image with command](#run-docker-container-with-command)</b>
@@ -155,7 +175,7 @@ docker run -it --privileged --net=host \
 -v ~/ffva/data/video:/root/video-examples:ro \
 -e VIDEO_EXAMPLES_DIR=/root/video-examples \
 \
-openvisualcloud/xeon-ubuntu1604-analytics-ffmpeg
+ffmpeg-video-analytics
 ```
 Here is the meaning of some options in the command:
 * Option `--privileged` is required for Docker container to access the host system's GPU
@@ -190,7 +210,7 @@ Run script:
 ```sh
 cd ~/ffva/FFmpeg-patch/docker  # essential
 export DATA_PATH=~/ffva/data  # essential
-sudo ./run_docker_container.sh --video-examples-path=$DATA_PATH/video --intel-models-path=$DATA_PATH/models/intel --models-path=$DATA_PATH/models/common --image-name=openvisualcloud/xeon-ubuntu1604-analytics-ffmpeg
+sudo ./run_docker_container.sh --video-examples-path=$DATA_PATH/video --intel-models-path=$DATA_PATH/models/intel --models-path=$DATA_PATH/models/common --image-name=ffmpeg-video-analytics
 ```
 After running the script, you should be inside the Docker image with FFVA plugin installed. Now go to <b>[Run samples](#run-samples)</b>.
 
@@ -225,7 +245,12 @@ please refer the instructions from section build-and-install in
 [SVT-VP9](https://github.com/OpenVisualCloud/SVT-VP9)  
 [SVT-AV1](https://github.com/OpenVisualCloud/SVT-AV1)  
 #### install libvpx/libfdk-aac/libmp3lame/libopus/libaom  
-Please refer the steps in ffmpeg wiki [Compilation & Installation](https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu#CompilationInstallation) to install other codes you need.
+Please refer the steps in ffmpeg wiki [Compilation & Installation](https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu#CompilationInstallation) to install other codes you need.  
+If you meet git clone error: gnutls_handshake() failed: An unexpected TLS packet was received, please do
+```sh
+git config --global http.proxy http://<my_proxy>:<my_port>
+git config --global https.proxy https://<my_proxy>:<my_port>
+```
 ### Download and install OpenVINO<sup>&#8482;</sup> Toolkit 2019 R3
 Please register and download [2019 R3](https://software.seek.intel.com/openvino-toolkit) OpenVINO<sup>&#8482;</sup> Toolkit for Linux*. At the installation wizard, you will be offered 2 installation options. Please choose customizable package. When choosing components to install, <b>exclude OpenVX* and Intel® Media SDK</b>. After this, keep the default installation settings and start the installation process. 
 When installation finishes, you will be redirected to the OpenVINO<sup>&#8482;</sup> Toolkit Installation Guide. You may return to this Getting Started Guide to continue GVA plugin installation process.
@@ -285,7 +310,7 @@ If you receive error message like the one below, please reboot your machine and 
    libva info: va_openDriver() returns -1
    vaInitialize failed with error code -1 (unknown libva error), exit
    ```
-If you receive any other errors, please retry installation process. If it's not even after re-installation, please submit an issue for support on GitHub [here](https://github.com/opencv/gst-video-analytics/issues)
+If you receive any other errors, please retry installation process. If it's not even after re-installation, please submit an issue for support on GitHub [here](https://github.com/VCDP/FFmpeg-patch/issues)
 
 ### Install message brokers [OPTIONAL]
 Installation of message brokers will enable capability of `iemetadata` muxer to publish inference results to Kafka.
@@ -322,4 +347,4 @@ find ~/ffva/FFmpeg-patch/patches -type f -name '*.patch' -print0 | sort -z | xar
 
 The manual installation on the host machine may have environment issues; if this happens, please consider other ways we recommend - <b>[Install in Docker image](#install-in-docker-image)</b>.
 
-Also, you can create an issue on GitHub [here](https://github.com/opencv/gst-video-analytics/issues).
+Also, you can create an issue on GitHub [here](https://github.com/VCDP/FFmpeg-patch/issues).
