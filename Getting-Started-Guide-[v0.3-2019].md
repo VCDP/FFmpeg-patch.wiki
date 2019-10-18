@@ -147,8 +147,8 @@ docker images | grep analytics | grep latest
 This command will return a line with image `xeon-ubuntu1604-analytics-ffmpeg:latest` or `ffmpeg-video-analytics` description. 
 If the image is absent in your output, please take a step back to [Install in Docker image](#install-in-docker-image).  
 If validation is successfull, the docker image is ready to run. There are two options to run the Docker image:
-* <b>[Run Docker image with command](#run-docker-container-with-command)</b>
-* <b>[Run Docker image with script](#run-docker-container-with-script)</b>
+* <b>[Run Docker image with command](#run-docker-image-with-command)</b>
+* <b>[Run Docker image with script](#run-docker-image-with-script)</b>
 
 #### Run Docker image with command <a name="run-docker-image-with-command"></a>
 Some FFVA plugin samples use display, so the following command should be used to connect the host's system X server from the Docker image:
@@ -253,7 +253,7 @@ git config --global https.proxy https://<my_proxy>:<my_port>
 ```
 ### Download and install OpenVINO<sup>&#8482;</sup> Toolkit 2019 R3
 Please register and download [2019 R3](https://software.seek.intel.com/openvino-toolkit) OpenVINO<sup>&#8482;</sup> Toolkit for Linux*. At the installation wizard, you will be offered 2 installation options. Please choose customizable package. When choosing components to install, <b>exclude OpenVX* and Intel® Media SDK</b>. After this, keep the default installation settings and start the installation process. 
-When installation finishes, you will be redirected to the OpenVINO<sup>&#8482;</sup> Toolkit Installation Guide. You may return to this Getting Started Guide to continue GVA plugin installation process.
+When installation finishes, you will be redirected to the OpenVINO<sup>&#8482;</sup> Toolkit Installation Guide. You may return to this Getting Started Guide to continue FFVA plugin installation process.
 
 Now please run the installation script:
 ```sh
@@ -348,3 +348,125 @@ find ~/ffva/FFmpeg-patch/patches -type f -name '*.patch' -print0 | sort -z | xar
 The manual installation on the host machine may have environment issues; if this happens, please consider other ways we recommend - <b>[Install in Docker image](#install-in-docker-image)</b>.
 
 Also, you can create an issue on GitHub [here](https://github.com/VCDP/FFmpeg-patch/issues).
+
+# 4. Run samples <a name="run-samples"></a>
+Before running samples, let’s confirm that your environment is properly configured
+## FFVA plugin installation check
+Check the environment:
+   ```sh
+   env | grep MODELS_PATH  # should output one ore more directories. Check that these directories contain models as expected
+   env | grep VIDEO_EXAMPLES_DIR  # should output directory. Check that this directory contains videos as expected
+   ```
+Check FFVA plugin installation:
+   ```sh
+   ffmpeg -filters | grep Inference # should output FFVA filters like classify, detect, etc.
+   ```
+The last command should output FFVA elements like `detect`, `classify`, etc. If not, the environment is not ready to run samples. Please check if you missed any steps above.
+
+## Run samples
+If you used host machine to build FFVA plugin, please use the following command to run the basic samples:
+
+```sh
+cd ~/ffva/FFmpeg-patch  # was cloned on step 2.1 of current instruction
+source /opt/intel/openvino/bin/setupvars.sh
+
+# Here and further, running samples, you need to enter the name of your video instead of "your-video".
+./samples/shell/face_detection_and_classification.sh $VIDEO_EXAMPLES_DIR/your-video  # shell samples. 
+```
+When running sample, a video with object detection and attributes recognition (bounding boxes around faces with recognized attributes) should be played.
+
+Sample `face_detection_and_classification.sh` supports input from web camera. To try this feature, please run:  
+```sh
+./face_detection_and_classification.sh /dev/video0
+```
+
+Folder ~/ffva/FFmpeg-patch (was cloned during step 2.1) should include a list of shell samples in sub-directory ~/ffva/FFmpeg-patch/samples/shell which is described in README.md file. You can also check this document [online](https://github.com/VCDP/FFmpeg-patch/tree/ffmpeg4.1_va/samples/shell/README.md).
+
+<b>Note:</b> 
+* Always make sure to configure OpenVINO<sup>&#8482;</sup> Toolkit environment variables with file "setupvars.sh" before running samples:
+```sh
+source /opt/intel/openvino/bin/setupvars.sh
+```
+* To run the following samples, go to [Advanced usage](#advanced-usage)
+
+# 5. Advanced usage <a name="advanced-usage"></a>
+The examples in this section include extra steps to download the original model from public site and convert it to IR format for usage by the FFVA plugin. This shows how to use FFVA plugin in real scenario. 
+* Git clone [Model Optimizer](https://docs.openvinotoolkit.org/latest/_docs_MO_DG_Deep_Learning_Model_Optimizer_DevGuide.html):
+
+```sh
+git clone https://github.com/opencv/dldt.git ~/ffva/dldt  # contains folder model-optimizer
+```
+* Setup environment using [Installation instructions](https://github.com/opencv/dldt/blob/2018/model-optimizer/README.md)  
+
+* Install Tensorflow v<b>1.12.0</b>:
+```sh
+pip install tensorflow==1.12.0 --upgrade
+```
+## 5.1. Use Caffe models <a name="use-caffe-models"></a>
+### Example 1. Run object detection with ssd300 model
+```sh
+mkdir -p ~/ffva/data/models/non_ir/ssd300  # to hold downloads
+cd ~/ffva/open_model_zoo/tools/downloader  # was cloned on step 2.2 of current instruction
+python3 downloader.py --name ssd300 -o ~/ffva/data/models/non_ir/ssd300  # download ssd300
+
+# convert model
+cd ~/ffva/dldt/model-optimizer  # was cloned on step 5.1 of current instruction
+python3 mo.py --framework caffe --input_model ~/ffva/data/models/non_ir/ssd300/object_detection/common/ssd/300/caffe/models/VGGNet/VOC0712Plus/SSD_300x300_ft/VGG_VOC0712Plus_SSD_300x300_ft_iter_160000.caffemodel --input_proto ~/ffva/data/models/non_ir/ssd300/object_detection/common/ssd/300/caffe/models/VGGNet/VOC0712Plus/SSD_300x300_ft/deploy.prototxt --data_type FP32 --mean_values data[104.0,117.0,123.0] --output_dir ~/ffva/data/models/common/ssd300-fp32/
+
+# give handy names
+mv ~/ffva/data/models/common/ssd300-fp32/VGG_VOC0712Plus_SSD_300x300_ft_iter_160000.xml ~/ffva/data/models/common/ssd300-fp32/ssd300.xml
+mv ~/ffva/data/models/common/ssd300-fp32/VGG_VOC0712Plus_SSD_300x300_ft_iter_160000.bin ~/ffva/data/models/common/ssd300-fp32/ssd300.bin
+
+rm -rf ~/ffva/data/models/non_ir/ssd300  # delete ssd300 in Caffe format
+
+# run object detection sample
+cd ~/ffva/FFmpeg-patch  # was cloned on step 2.1 of current instruction
+source /opt/intel/openvino/bin/setupvars.sh
+./samples/shell/object_detection_ssd.sh $VIDEO_EXAMPLES_DIR/your-video
+```
+
+### Example 2. Run object detection with mobilenet-ssd model
+```sh
+mkdir -p ~/ffva/data/models/non_ir/mobilenet-ssd  # to hold downloads
+cd ~/ffva/open_model_zoo/tools/downloader  # was cloned on step 2.2 of current instruction
+python3 downloader.py --name mobilenet-ssd -o ~/ffva/data/models/non_ir/mobilenet-ssd  # download mobilenet-ssd
+
+# convert model
+cd ~/ffva/dldt/model-optimizer  # was cloned on step 5.1 of current instruction
+python3 mo.py --framework caffe --input_model ~/ffva/data/models/non_ir/mobilenet-ssd/object_detection/common/mobilenet-ssd/caffe/mobilenet-ssd.caffemodel --input_proto ~/ffva/data/models/non_ir/mobilenet-ssd/object_detection/common/mobilenet-ssd/caffe/mobilenet-ssd.prototxt --data_type FP32 --mean_values data[127.5,127.5,127.5] --scale_values data[127.50223128904757] --output_dir ~/ffva/data/models/common/mobilenet-ssd-fp32/
+
+rm -rf ~/ffva/data/models/non_ir/mobilenet-ssd  # delete mobilenet-ssd in Caffe format
+
+# run object detection sample
+cd ~/ffva/FFmpeg-patch  # was cloned on step 2.1 of current instruction
+source /opt/intel/openvino/bin/setupvars.sh
+./samples/shell/object_detection_and_transcode.sh $VIDEO_EXAMPLES_DIR/your-video
+```
+
+## 5.2. Use TensorFlow models <a name="use-tensorflow-models"></a>
+### Example 1. Run object detection with yolov3 model
+You can find more detailed instructions [here](https://docs.openvinotoolkit.org/2019_R2/_docs_MO_DG_prepare_model_convert_model_tf_specific_Convert_YOLO_From_Tensorflow.html), but here is the quick way:
+```sh
+git clone https://github.com/mystic123/tensorflow-yolo-v3.git ~/ffva/data/models/non_ir/yolov3  # download yolov3
+cd ~/ffva/data/models/non_ir/yolov3
+git checkout ed60b90  # choose particular commit
+wget https://raw.githubusercontent.com/pjreddie/darknet/master/data/coco.names  # download coco labels 
+wget https://pjreddie.com/media/files/yolov3.weights  # download weights
+
+# convert weights
+python3 convert_weights_pb.py --class_names coco.names --data_format NHWC --weights_file yolov3.weights --size 416
+
+# convert model
+cd ~/ffva/dldt/model-optimizer  # was cloned on step 5 of current instruction
+python3 mo.py --framework tf --input_model ~/ffva/data/models/non_ir/yolov3/frozen_darknet_yolov3_model.pb --tensorflow_use_custom_operations_config ~/ffva/FFmpeg-patch/samples/model_optimizer_configs/yolo_v3.json --input_shape [1,416,416,3] --data_type=FP32 -o ~/ffva/data/models/common/yolov3-fp32
+
+rm -rf ~/ffva/data/models/non_ir/yolov3  # delete yolov3 in TensorFlow format
+
+# Run object detection sample
+cd ~/ffva/FFmpeg-patch  # was cloned on step 2.1 of current instruction
+source /opt/intel/openvino/bin/setupvars.sh
+??? TBD #./samples/cpp/object_detection_demo_yolov3_async/build_and_run.sh $VIDEO_EXAMPLES_DIR/your-video
+```
+```sh
+* Other names and brands may be claimed as the property of others.
+```
