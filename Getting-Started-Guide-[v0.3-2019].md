@@ -415,7 +415,10 @@ python3 downloader.py --name ssd300 -o ~/ffva/data/models/non_ir/ssd300  # downl
 
 # convert model
 cd ~/ffva/dldt/model-optimizer  # was cloned on step 5.1 of current instruction
-python3 mo.py --framework caffe --input_model ~/ffva/data/models/non_ir/ssd300/object_detection/common/ssd/300/caffe/models/VGGNet/VOC0712Plus/SSD_300x300_ft/VGG_VOC0712Plus_SSD_300x300_ft_iter_160000.caffemodel --input_proto ~/ffva/data/models/non_ir/ssd300/object_detection/common/ssd/300/caffe/models/VGGNet/VOC0712Plus/SSD_300x300_ft/deploy.prototxt --data_type FP32 --mean_values data[104.0,117.0,123.0] --output_dir ~/ffva/data/models/common/ssd300-fp32/
+python3 mo.py --framework caffe --input_model ~/ffva/data/models/non_ir/ssd300/public/ssd300/models/VGGNet/VOC0712Plus/SSD_300x300_ft/VGG_VOC0712Plus_SSD_300x300_ft_iter_160000.caffemodel --input_proto ~/ffva/data/models/non_ir/ssd300/public/ssd300/models/VGGNet/VOC0712Plus/SSD_300x300_ft/deploy.prototxt --data_type FP32 --mean_values data[104.0,117.0,123.0] --output_dir ~/ffva/data/models/common/ssd300-fp32/
+
+# if you meet ImportError: No module named 'generator', please install following packages via
+pip3 install coverage m2r pyenchant pylint Sphinx safety test-generator
 
 # give handy names
 mv ~/ffva/data/models/common/ssd300-fp32/VGG_VOC0712Plus_SSD_300x300_ft_iter_160000.xml ~/ffva/data/models/common/ssd300-fp32/ssd300.xml
@@ -458,18 +461,18 @@ wget https://raw.githubusercontent.com/pjreddie/darknet/master/data/coco.names  
 wget https://pjreddie.com/media/files/yolov3.weights  # download weights
 
 # convert weights
-python3 convert_weights_pb.py --class_names coco.names --data_format NHWC --weights_file yolov3.weights --size 416
+python3 convert_weights_pb.py --class_names coco.names --data_format NHWC --weights_file yolov3.weights --size 320 
 
 # convert model
 cd ~/ffva/dldt/model-optimizer  # was cloned on step 5 of current instruction
-python3 mo.py --framework tf --input_model ~/ffva/data/models/non_ir/yolov3/frozen_darknet_yolov3_model.pb --tensorflow_use_custom_operations_config ~/ffva/FFmpeg-patch/samples/model_optimizer_configs/yolo_v3.json --input_shape [1,416,416,3] --data_type=FP32 -o ~/ffva/data/models/common/yolov3-fp32
+python3 mo.py --framework tf --input_model ~/ffva/data/models/non_ir/yolov3/frozen_darknet_yolov3_model.pb --tensorflow_use_custom_operations_config ~/ffva/FFmpeg-patch/samples/model_optimizer_configs/yolo_v3.json --input_shape [1,320,320,3] --data_type=FP32 -o ~/ffva/data/models/common/yolov3-fp32
 
 rm -rf ~/ffva/data/models/non_ir/yolov3  # delete yolov3 in TensorFlow format
 
 # Run object detection sample
 cd ~/ffva/FFmpeg-patch  # was cloned on step 2.1 of current instruction
 source /opt/intel/openvino/bin/setupvars.sh
-??? TBD #./samples/cpp/object_detection_demo_yolov3_async/build_and_run.sh $VIDEO_EXAMPLES_DIR/your-video
+./samples/shell/object_detection_yolov3.sh $VIDEO_EXAMPLES_DIR/your-video
 ```
 ```sh
 * Other names and brands may be claimed as the property of others.
