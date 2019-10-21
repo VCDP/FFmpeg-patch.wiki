@@ -279,9 +279,13 @@ If you are going to use Gen based graphics to accerlate the media processing(enc
 #### Install OpenCL<sup>&#8482;</sup>
 Check if OpenCL<sup>&#8482;</sup> drivers are installed:
 ```sh
-suod apt-get install -y clinfo && clinfo
+sudo apt-get install -y clinfo && clinfo
 ```
-If output message includes "Number of platforms: 0", the driver is not installed yet, so go [here](https://github.com/intel/compute-runtime/releases/) and install the latest available OpenCL<sup>&#8482;</sup> drivers version.
+If output message includes "Number of platforms: 0", the driver is not installed yet, so go [here](https://github.com/intel/compute-runtime/releases/) and install the latest available OpenCL<sup>&#8482;</sup> drivers version, or use the script provided by OpenVINO<sup>&#8482;</sup> Toolkit
+```sh
+cd /opt/intel/openvino/install_dependencies/
+sudo -E ./install_NEO_OCL_driver.sh
+```
 
 #### Setup OpenVINO<sup>&#8482;</sup> Toolkit environment variables into current shell:
 ```sh
