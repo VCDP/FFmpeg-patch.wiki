@@ -175,7 +175,7 @@ docker run -it --privileged --net=host \
 -v ~/ffva/data/video:/root/video-examples:ro \
 -e VIDEO_EXAMPLES_DIR=/root/video-examples \
 \
-ffmpeg-video-analytics
+ffmpeg-video-analytics-<type>
 ```
 Here is the meaning of some options in the command:
 * Option `--privileged` is required for Docker container to access the host system's GPU
@@ -210,7 +210,7 @@ Run script:
 ```sh
 cd ~/ffva/FFmpeg-patch/docker  # essential
 export DATA_PATH=~/ffva/data  # essential
-sudo ./run_docker_container.sh --video-examples-path=$DATA_PATH/video --intel-models-path=$DATA_PATH/models/intel --models-path=$DATA_PATH/models/common --image-name=ffmpeg-video-analytics
+sudo ./run_docker_container.sh --video-examples-path=$DATA_PATH/video --intel-models-path=$DATA_PATH/models/intel --models-path=$DATA_PATH/models/common --image-name=ffmpeg-video-analytics-<type>
 ```
 After running the script, you should be inside the Docker image with FFVA plugin installed. Now go to <b>[Run samples](#run-samples)</b>.
 
@@ -348,8 +348,16 @@ find ~/ffva/FFmpeg-patch/patches -type f -name '*.patch' -print0 | sort -z | xar
 ~/ffva/FFmpeg-patch/scripts/build_ffmpeg-static.sh
 # (Recommend) For dynamic libraries refer:
 ~/ffva/FFmpeg-patch/scripts/build_ffmpeg-dynamic.sh
-
 ```
+
+One more thing, if you want to draw the results of analytics, such as bounding box, and overlay on top of the original video, please install OpenCV* 4.1 and add append option `--enable-libopencv` when run configure.
+```sh
+cd ~/ffva/FFmpeg-patch/scripts && ./install_opencv.sh
+export CPATH=$CPATH:/usr/local/include/opencv4/
+sudo cp ~/ffva/FFmpeg-patch/docker/patch/opencv.pc /usr/local/lib/pkgconfig/
+sudo cp ~/ffva/FFmpeg-patch/docker/patch/cvdef.h /usr/local/include/opencv4/opencv2/core/cvdef.h
+```
+
 <b>Note:</b> the command `source /opt/intel/openvino/bin/setupvars.sh` is required each time to use FFVA plugin. To set these environment variables automatically, you can add these commands to file `~/.bashrc`.
 
 The manual installation on the host machine may have environment issues; if this happens, please consider other ways we recommend - <b>[Install in Docker image](#install-in-docker-image)</b>.
