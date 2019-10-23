@@ -443,7 +443,7 @@ python3 downloader.py --name mobilenet-ssd -o ~/ffva/data/models/non_ir/mobilene
 
 # convert model
 cd ~/ffva/dldt/model-optimizer  # was cloned on step 5.1 of current instruction
-python3 mo.py --framework caffe --input_model ~/ffva/data/models/non_ir/mobilenet-ssd/object_detection/common/mobilenet-ssd/caffe/mobilenet-ssd.caffemodel --input_proto ~/ffva/data/models/non_ir/mobilenet-ssd/object_detection/common/mobilenet-ssd/caffe/mobilenet-ssd.prototxt --data_type FP32 --mean_values data[127.5,127.5,127.5] --scale_values data[127.50223128904757] --output_dir ~/ffva/data/models/common/mobilenet-ssd-fp32/
+python3 mo.py --framework caffe --input_model ~/ffva/data/models/non_ir/mobilenet-ssd/public/mobilenet-ssd/mobilenet-ssd.caffemodel --input_proto ~/ffva/data/models/non_ir/mobilenet-ssd/public/mobilenet-ssd/mobilenet-ssd.prototxt --data_type FP32 --mean_values data[127.5,127.5,127.5] --scale_values data[127.50223128904757] --output_dir ~/ffva/data/models/common/mobilenet-ssd-fp32/
 
 rm -rf ~/ffva/data/models/non_ir/mobilenet-ssd  # delete mobilenet-ssd in Caffe format
 
