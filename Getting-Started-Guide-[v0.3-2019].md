@@ -275,7 +275,10 @@ cd ~/ffva/FFmpeg-patch/scripts && ./install_ie_c_api.sh
 
 If you are going to use Gen based graphics to accerlate the media processing(encode/decode/vpp/inference), following packages must be installed
 #### Install libdrm, libva, libva-utils, media driver
-
+please refer the script below to install it:
+```sh
+cd ~/ffva/FFmpeg-patch/scripts && ./build_install_libva_media_driver.sh
+```
 #### Install OpenCL<sup>&#8482;</sup>
 Check if OpenCL<sup>&#8482;</sup> drivers are installed:
 ```sh
