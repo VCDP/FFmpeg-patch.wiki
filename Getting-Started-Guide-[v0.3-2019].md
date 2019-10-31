@@ -92,7 +92,6 @@ The project supports the following platforms and OS'es:
 
 ### 3.1.2. Host Platform Setup:
 
-- Update kernels and firmwares: Please see each platform folder README for instructions.    
 - Follow the [instructions](https://www.digitalocean.com/community/tutorials/how-to-set-up-time-synchronization-on-ubuntu-18-04) to setup host date and time.
 - Follow the [instructions](https://docs.docker.com/install) to install docker.ce.    
 - If you are behind a firewall, setup proxy as follows:    
@@ -117,7 +116,7 @@ cd Xeon/ubuntu-16.04/analytics/ffmpeg # please build your specific <_platform_>/
 make # build on the target processor for best performance.    
 ctest # optional
 ```
-### Option 2:
+### Option 2 (recommend):
 Use the Dockerfile under ~/ffva/FFmpeg-patch/docker
 #### Build Docker image from sources <a name="build-docker-image-from-sources"></a>
 Run the following commands to start build process:
@@ -215,7 +214,7 @@ sudo ./run_docker_container.sh --video-examples-path=$DATA_PATH/video --intel-mo
 After running the script, you should be inside the Docker image with FFVA plugin installed. Now go to <b>[Run samples](#run-samples)</b>.
 
 ## 3.2. Install on host machine <a name="install-on-host-machine"></a>
-The instruction of this section is validated on Ubuntu 18.04
+The instruction of this section is validated on Ubuntu 16.04 & 18.04
 
 ### Build dependencies
 Please install the required system packages:
