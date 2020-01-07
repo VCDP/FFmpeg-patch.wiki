@@ -475,7 +475,7 @@ python3 convert_weights_pb.py --class_names coco.names --data_format NHWC --weig
 
 # convert model
 cd ~/ffva/dldt/model-optimizer  # was cloned on step 5 of current instruction
-python3 mo.py --framework tf --input_model ~/ffva/data/models/non_ir/yolov3/frozen_darknet_yolov3_model.pb --tensorflow_use_custom_operations_config ~/ffva/FFmpeg-patch/samples/model_optimizer_configs/yolo_v3.json --input_shape [1,320,320,3] --data_type=FP32 -o ~/ffva/data/models/common/yolov3-fp32
+python3 mo.py --framework tf --input_model ~/ffva/data/models/non_ir/yolov3/frozen_darknet_yolov3_model.pb --tensorflow_use_custom_operations_config ~/ffva/FFmpeg-patch/samples/model_optimizer_configs/yolo_v3.json --reverse_input_channels --input_shape [1,320,320,3] --data_type=FP32 -o ~/ffva/data/models/common/yolov3-fp32
 
 rm -rf ~/ffva/data/models/non_ir/yolov3  # delete yolov3 in TensorFlow format
 
