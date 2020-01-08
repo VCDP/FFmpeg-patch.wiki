@@ -149,6 +149,9 @@ If validation is successfull, the docker image is ready to run. There are two op
 * <b>[Run Docker image with command](#run-docker-image-with-command)</b>
 * <b>[Run Docker image with script](#run-docker-image-with-script)</b>
 
+For VCAC-A, please refer to the following link for the extra steps to setup VCAC-A to run docker containers:  
+https://github.com/OpenVisualCloud/Dockerfiles/blob/master/VCAC-A/README.md
+
 #### Run Docker image with command <a name="run-docker-image-with-command"></a>
 Some FFVA plugin samples use display, so the following command should be used to connect the host's system X server from the Docker image:
 ```sh
@@ -267,6 +270,7 @@ cd /opt/intel/openvino/install_dependencies/
 sudo -E ./install_openvino_dependencies.sh
 ```
 #### Install OpenVINO<sup>&#8482;</sup> C API library
+Before you install C API library, please make sure your CMake version is higher than 3.13. You can update cmake by script `~/ffva/FFmpeg-patch/script/install_cmake.sh`.  
 So far there's no C interface support in OpenVINO<sup>&#8482;</sup> inference engine, a temporary bridge is implemented and the source is placed at thirdpart/dldt-c-api/source, please follow the script to install it:
 ```sh
 cd ~/ffva/FFmpeg-patch/scripts && ./install_ie_c_api.sh
