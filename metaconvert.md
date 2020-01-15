@@ -11,7 +11,7 @@ inference_metaconvert AVOptions:
   converter         <string>     ..FV..... metadata conversion group
   method            <string>     ..FV..... metadata conversion method
   location*         <string>     ..FV..... location for the output files, path to folder
-  tags              <string>     ..FV..... custom tags file with format "file|<json_file_path>": the JSON object of custom values added to json message
+  tags              <string>     ..FV..... custom tags: the JSON object of custom values added to json message
   source            <string>     ..FV..... Source URI
 ```
 
