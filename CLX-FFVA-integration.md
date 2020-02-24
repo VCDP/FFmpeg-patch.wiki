@@ -95,8 +95,8 @@ ffmpeg -vsync 0 -threads 1 -profiling_all -i /root/models/iss_stream/2min_car-de
 * best parameter:
 
  | density | threads | throughput_stream | threads_num | d_nireq | batch | fps |
- | --- | --- | --- | --- | --- | --- | --- | --- |
- | 94 |	1 |	2 |	1 |	1 |	1 |	30
+ | --- | --- | --- | --- | --- | --- | --- |
+ | 94 |	1 |	2 |	1 |	1 |	1 |	30 |
 
 * Command line:
 ```sh
@@ -107,8 +107,8 @@ ffmpeg -vsync 0 -threads 1 -profiling_all -i  /root/models/iss_stream/2min_perso
 * best parameter:
 
  | density | threads | throughput_stream | threads_num | d_nireq | batch | fps |
- | --- | --- | --- | --- | --- | --- | --- | --- |
- | 34 |	1 |	2 |	1 |	2 |	1 |	30
+ | --- | --- | --- | --- | --- | --- | --- |
+ | 34 |	1 |	2 |	1 |	2 |	1 |	30 |
  
 * Command line:
 ```sh
@@ -119,8 +119,8 @@ ffmpeg -vsync 0 -threads 1 -profiling_all -i  /root/models/iss_stream/2min_perso
 * best parameter:
 
  | density | threads | throughput_stream | threads_num | d_nireq | batch | fps |
- | --- | --- | --- | --- | --- | --- | --- | --- |
- | 19 |	1 |	4 |	2 |	5 |	3 |	1 |	30
+ | --- | --- | --- | --- | --- | --- | --- |
+ | 19 |	1 |	4 |	2 |	5 |	3 |	1 |	30 |
 
 * Command line:
  ```sh
@@ -132,7 +132,7 @@ ffmpeg -vsync 0 -threads 1 -profiling_all -i  /root/models/iss_stream/2min_face-
 
  | density | threads | throughput_stream | threads_num | d_nireq | c_nireq | batch | fps |
  | --- | --- | --- | --- | --- | --- | --- | --- |
- | 42 |	1 |	3 |	3 |	5 |	3 |	1 |	30
+ | 42 |	1 |	3 |	3 |	5 |	3 |	1 |	30 |
 
 * Command line:
 ```sh
