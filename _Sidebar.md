@@ -23,4 +23,4 @@ Getting Started Guides archive:
 * [Coding style](coding-style)
 
 Pipelines integration:
-* [CLX OpenVino2020.1 FFMPEGR4 pipelines integration](https://github.com/VCDP/FFmpeg-patch/wiki/CLX---OpenVino2020.1---FFMPEGR4---pipelines-integration)
+* [CLX OpenVino2020.1 FFMPEGR4 pipelines integration](https://github.com/VCDP/FFmpeg-patch/wiki/CLX-FFVA-integration)
