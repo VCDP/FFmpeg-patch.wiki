@@ -347,12 +347,10 @@ find ~/ffva/FFmpeg-patch/patches -type f -name '*.patch' -print0 | sort -z | xar
 ~/ffva/FFmpeg-patch/scripts/build_ffmpeg-dynamic.sh
 ```
 
-One more thing, if you want to draw the results of analytics, such as bounding box, and overlay on top of the original video, please install OpenCV* 4.1 and add append option `--enable-libopencv` when run configure.
+One more thing, if you want to draw the results of analytics, such as bounding box, and overlay on top of the original video, please install OpenCV* 4.3 and add append option `--enable-libopencv` when run configure.
 ```sh
 cd ~/ffva/FFmpeg-patch/scripts && ./install_opencv.sh
-export CPATH=$CPATH:/usr/local/include/opencv4/
-sudo cp ~/ffva/FFmpeg-patch/docker/patch/opencv.pc /usr/local/lib/pkgconfig/
-sudo cp ~/ffva/FFmpeg-patch/docker/patch/cvdef.h /usr/local/include/opencv4/opencv2/core/cvdef.h
+sudo cp ~/ffva/FFmpeg-patch/docker/patch/cvdef.h /usr/local/include/opencv2/core/cvdef.h
 ```
 
 <b>Note:</b> the command `source /opt/intel/openvino/bin/setupvars.sh` is required each time to use FFVA plugin. To set these environment variables automatically, you can add these commands to file `~/.bashrc`.
